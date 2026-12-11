@@ -574,7 +574,11 @@ class zwavejs extends eqLogic {
 				}
 			} else if ($key == 'getNodes') {
 				$value['result'] = array_filter($value['result'], function ($node) {
-					return $node['id'] != 255;
+					// 255 is the Z-Wave classic broadcast address, 4095 is the Z-Wave Long Range
+					// broadcast address. Neither is a real node, so both must be excluded here,
+					// otherwise a controller with Long Range enabled gets a ghost "4095" equipment
+					// on every sync (no model, no firmware, no commands).
+					return $node['id'] != 255 && $node['id'] != 4095;
 				});
 				if ($value['origin']['type'] == 'sync') {
 					self::syncNodes($value['result']);
