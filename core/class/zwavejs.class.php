@@ -574,7 +574,12 @@ class zwavejs extends eqLogic {
 				}
 			} else if ($key == 'getNodes') {
 				$value['result'] = array_filter($value['result'], function ($node) {
-					return $node['id'] != 255;
+					// 255 est l'adresse de diffusion (broadcast) du Z-Wave classique, 4095 est
+					// l'adresse de diffusion du Z-Wave Long Range. Ce ne sont pas de vrais nœuds,
+					// il faut donc exclure les deux ici, sinon un contrôleur gérant le Long Range
+					// crée un équipement fantôme "4095" à chaque synchronisation (sans modèle,
+					// sans firmware, sans commande).
+					return $node['id'] != 255 && $node['id'] != 4095;
 				});
 				if ($value['origin']['type'] == 'sync') {
 					self::syncNodes($value['result']);
